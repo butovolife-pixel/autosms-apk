@@ -2,7 +2,8 @@ name: AutoSMS bot
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    # Резерв: основной триггер — tgcloud task dispatchBot каждые 5 минут.
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -15,7 +16,8 @@ permissions:
 jobs:
   poll:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    # Один job держит long-poll до ~5.5 ч; следующий запуск уже ждёт в concurrency-очереди.
+    timeout-minutes: 350
     steps:
       - name: Checkout
         uses: actions/checkout@v4
