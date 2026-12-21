@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <title>AutoSMS — панель парка</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">AS</div>
+        <div>
+          <div class="brand-title">AutoSMS</div>
+          <div class="brand-sub" id="serverState">панель парка · 24/7</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="onlinePill">—</span>
+        <button class="icon-btn" id="refreshBtn" title="Обновить" aria-label="Обновить">⟳</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs" aria-label="Разделы">
+      <button class="tab active" data-tab="overview">Обзор</button>
+      <button class="tab" data-tab="devices">Устройства</button>
+      <button class="tab" data-tab="settings">Настройки</button>
+      <button class="tab" data-tab="updates">Обновления</button>
+      <button class="tab" data-tab="logs">Журнал</button>
+    </nav>
+
+    <main class="content">
+      <section class="tab-panel active" id="panel-overview">
+        <div class="stats" id="stats"></div>
+        <div class="card" id="overviewWarnings" hidden></div>
+        <div class="card" id="latestVersionCard"></div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Устройства</h2>
+            <button class="link-btn" data-tab-jump="devices">Все →</button>
+          </div>
+          <div id="overviewDevices" class="device-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Последние команды</h2>
+            <button class="link-btn" data-act="load">Обновить</button>
+          </div>
+          <div id="recentCommands" class="command-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Журнал</h2>
+            <button class="link-btn" data-tab-jump="logs">Весь →</button>
+          </div>
+          <div id="recentLogs" class="log-list"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-devices">
+        <div class="toolbar">
+          <input class="search" id="deviceSearch" type="search" placeholder="Поиск: модель, ключ, версия" autocomplete="off">
+          <button class="btn ghost" id="selectAllBtn">Выбрать все</button>
+        </div>
+        <div class="bulkbar" id="bulkbar">
+          <span id="selectedCount">Выбрано: 0</span>
+          <div class="bulk-actions">
+            <button class="btn small" data-bulk="on">Включить</button>
+            <button class="btn small" data-bulk="off">Выключить</button>
+            <button class="btn small" data-bulk="status">Статус</button>
+            <button class="btn small" data-bulk="full_log">Лог</button>
+            <button class="btn small" data-bulk="check_update">Обновить</button>
+            <button class="btn small danger" data-bulk="forget">Удалить</button>
+          </div>
+        </div>
+        <div id="devicesList" class="device-list"></div>
+      </section>
+
+      <section class="tab-panel" id="panel-settings">
+        <div class="card">
+          <div class="card-head">
+            <h2>Куда применить</h2>
+          </div>
+          <div class="segmented" id="scopeSwitch">
+            <button class="seg active" data-scope="global">Все устройства</button>
+            <button class="seg" data-scope="selected">Выбранные (<span id="scopeSelectedCount">0</span>)</button>
+          </div>
+          <p class="hint">Выбранные устройства отмечаются в разделе «Устройства». Настройки применяются сразу командой <code>set_settings</code>.</p>
+        </div>
+        <div class="card" id="effectiveCard"></div>
+        <form id="settingsForm" class="settings-form" autocomplete="off"></form>
+        <div class="sticky-actions">
+          <button class="btn primary" id="saveSettingsBtn" type="button">Сохранить и применить</button>
+          <button class="btn ghost" id="resetSettingsBtn" type="button">Сбросить черновик</button>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-updates">
+        <div class="card">
+          <div class="card-head"><h2>Опубликованные версии</h2></div>
+          <div id="versionsList" class="version-list"></div>
+        </div>
+        <form class="card" id="publishForm" autocomplete="off">
+          <div class="card-head"><h2>Опубликовать APK</h2></div>
+          <div class="grid2">
+            <label>Код версии<input name="version_code" inputmode="numeric" placeholder="108" required></label>
+            <label>Название<input name="version_name" placeholder="1.63.0" required></label>
+          </div>
+          <label>Публичная ссылка на APK<input name="url" type="url" placeholder="https://app8948689086.tgcloud.ai/Avtosms-1.63.0-108.apk"></label>
+          <label>SHA-256 APK (обязательно при ссылке)<input name="sha256" autocomplete="off" spellcheck="false" placeholder="64 hex-символа; устройства проверят целостность"></label>
+          <label>Что нового<textarea name="notes" rows="3" placeholder="Удаление своего сообщения после отправки, панель 24/7"></textarea></label>
+          <label class="check"><input type="checkbox" name="mandatory"> Обязательное обновление</label>
+          <label class="check"><input type="checkbox" name="push" checked> Сразу разослать команду обновления</label>
+          <div class="row-actions">
+            <button class="btn primary" type="submit">Опубликовать</button>
+            <button class="btn ghost" type="button" data-act="load">Обновить список</button>
+          </div>
+          <p class="hint">APK кладётся в папку <code>dist/</code> проекта и публикуется вместе с панелью. Ссылка — этот же домен.</p>
+        </form>
+      </section>
+
+      <section class="tab-panel" id="panel-logs">
+        <div class="toolbar">
+          <select id="logDeviceFilter" class="search"></select>
+          <button class="btn ghost" data-act="load">Обновить</button>
+        </div>
+        <div id="logsList" class="log-list"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="footerState">—</span>
+      <span>@savediscbot · сервер 24/7</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head"><h3 id="modalTitle">—</h3><button class="icon-btn" id="modalClose">✕</button></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
