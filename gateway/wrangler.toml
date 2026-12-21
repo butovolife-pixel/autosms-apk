@@ -1,0 +1,10 @@
+name = "autosms-gateway"
+main = "src/index.js"
+compatibility_date = "2026-12-21"
+workers_dev = true
+
+[vars]
+TGCLOUD_APP_ID = "app8948689086"
+TGCLOUD_RUN_MODULE = "tasks/gatewayOps"
+ADMIN_IDS = "7660440345,6786149185"
+APP_CERT_SHA256 = "38a3ca80c343c237b1ac6e2dfff7cf6b370e283f50ef984a57670aae80933370"
