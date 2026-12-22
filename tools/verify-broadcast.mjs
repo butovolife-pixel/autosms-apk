@@ -27,6 +27,8 @@ need('Broadcast job queue', /PendingQueue\.addUnique\(app, job\)/, broadcast);
 need('Broadcast job alarm', /MessengerDispatcher\.schedule\(app, merged \?: job\)/, broadcast);
 need('Manual batch bypass running', /!Prefs\.running && job\.batch\.isBlank\(\)/, dispatch);
 need('Manual batch bypass skipProcessed', /Prefs\.skipProcessed && job\.batch\.isBlank\(\)/, dispatch);
+need('Manual batch bypass cached chat', /Prefs\.skipIfChatExists && !job\.scan && job\.batch\.isBlank\(\)/, dispatch);
+need('Manual batch bypass live chat', /if \(Prefs\.skipIfChatExists && job\.batch\.isBlank\(\)\)/, dispatch);
 need('Journal sends newest entries', /fresh\.takeLast\(300\)/, cloud);
 console.log(bad === 0 ? 'BROADCAST VERIFY OK' : ('BROADCAST VERIFY FAILED: ' + bad));
 process.exit(bad === 0 ? 0 : 1);
