@@ -13,6 +13,7 @@ const sms = read('SmsSender.kt');
 const broadcast = read('BroadcastActivity.kt');
 const dispatch = read('MessengerDispatcher.kt');
 const cloud = read('CloudLink.kt');
+const service = read('MessengerAutoService.kt');
 need('SMS receiver EXPORTED', /ContextCompat\.RECEIVER_EXPORTED/, sms);
 if (/ContextCompat\.RECEIVER_NOT_EXPORTED/.test(sms)) { console.log('FAIL SMS receiver NOT_EXPORTED still present'); bad++; }
 need('SMS permission preflight', /SmsSender\.hasPermission\(this\)/, broadcast);
@@ -30,5 +31,8 @@ need('Manual batch bypass skipProcessed', /Prefs\.skipProcessed && job\.batch\.i
 need('Manual batch bypass cached chat', /Prefs\.skipIfChatExists && !job\.scan && job\.batch\.isBlank\(\)/, dispatch);
 need('Manual batch bypass live chat', /if \(Prefs\.skipIfChatExists && job\.batch\.isBlank\(\)\)/, dispatch);
 need('Journal sends newest entries', /fresh\.takeLast\(300\)/, cloud);
+need('Dispatcher passes batch to automation', /putExtra\(EXTRA_BATCH, job\.batch\)/, dispatch);
+need('Automation keeps batch window open', /if \(req\.batch\.isNotBlank\(\)\)/, service);
+need('Deletion only for own message', /удалить у себя/i, service);
 console.log(bad === 0 ? 'BROADCAST VERIFY OK' : ('BROADCAST VERIFY FAILED: ' + bad));
 process.exit(bad === 0 ? 0 : 1);
